@@ -28,9 +28,19 @@ def main():
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+    function_results = []
     if response.function_calls is not None:
         for call in response.function_calls:
-            print(f"Calling function: {call.name}({call.args})")
+            function_result = call_function.call_function(call)
+            if len(function_result.parts) == 0:
+                raise Exception("parts is empty")
+            if function_result.parts[0].function_response is None:
+                raise Exception("function response is None")
+            if function_result.parts[0].function_response.response is None:
+                raise Exception("function response's response is None")
+            function_results.append(function_result.parts[0])
+            if args.verbose:
+                print(f"-> {function_result.parts[0].function_response.response}")
     else:
         print(response.text)
 
