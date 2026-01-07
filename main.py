@@ -19,6 +19,7 @@ def main():
     args = parser.parse_args()
 
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
+    messages = messages[-10:]
 
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(model='gemini-2.5-flash', contents=messages,
